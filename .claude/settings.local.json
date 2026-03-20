@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p Team2/templates/team2 Team3/templates/team3 Team4/templates/team4 Team5/templates/team5 Team6/templates/team6)",
+      "Bash(mv Team2/templates/*.html Team2/templates/team2/)",
+      "Bash(mv Team3/templates/*.html Team3/templates/team3/)",
+      "Bash(mv Team4/templates/*.html Team4/templates/team4/)",
+      "Bash(mv Team5/templates/*.html Team5/templates/team5/)",
+      "Bash(sed -i 's|extends \"\"base.html\"\"|extends \"\"team2/base.html\"\"|g' \"c:\\\\Users\\\\marcl\\\\OneDrive\\\\Desktop\\\\University\\\\Masters\\\\TA\\\\MiniHackathon\\\\Team2\\\\templates\\\\team2\\\\index.html\" \"c:\\\\Users\\\\marcl\\\\OneDrive\\\\Desktop\\\\University\\\\Masters\\\\TA\\\\MiniHackathon\\\\Team2\\\\templates\\\\team2\\\\result.html\" \"c:\\\\Users\\\\marcl\\\\OneDrive\\\\Desktop\\\\University\\\\Masters\\\\TA\\\\MiniHackathon\\\\Team2\\\\templates\\\\team2\\\\history.html\")",
+      "Bash(sed -i \"s|extends ''base.html''|extends ''team4/base.html''|g\" \"c:\\\\Users\\\\marcl\\\\OneDrive\\\\Desktop\\\\University\\\\Masters\\\\TA\\\\MiniHackathon\\\\Team4\\\\templates\\\\team4\\\\index.html\" \"c:\\\\Users\\\\marcl\\\\OneDrive\\\\Desktop\\\\University\\\\Masters\\\\TA\\\\MiniHackathon\\\\Team4\\\\templates\\\\team4\\\\result.html\")"
+    ]
+  }
+}

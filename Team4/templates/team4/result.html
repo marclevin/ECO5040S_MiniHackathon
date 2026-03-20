@@ -1,0 +1,311 @@
+{% extends 'team4/base.html' %}
+{% block content %}
+
+  {# ── Score hero card ── #}
+  <div class="card card-glow score-card">
+    <p class="section-title">Regret Score</p>
+    <div class="score-number" style="color:
+      {% if record.regret_score <= 20 %}#34d399
+      {% elif record.regret_score <= 50 %}#fbbf24
+      {% elif record.regret_score <= 80 %}#fb923c
+      {% else %}#f87171{% endif %}">
+      {{ record.regret_score }}<span class="score-denom">/100</span>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      <span class="badge
+        {% if record.regret_score <= 20 %}badge-green
+        {% elif record.regret_score <= 50 %}badge-yellow
+        {% elif record.regret_score <= 80 %}badge-orange
+        {% else %}badge-red{% endif %}">
+        {{ category }}
+      </span>
+    </div>
+    <div class="meta-row">
+      <span>{{ record.raw_text }}</span>
+      <span class="meta-sep">•</span>
+      <span>{{ record.frequency }}</span>
+      <span class="meta-sep">•</span>
+      <span>{{ record.years | int }} yr{% if record.years > 1 %}s{% endif %}</span>
+      <span class="meta-sep">•</span>
+      <span>vs {{ record.crypto_symbol }}</span>
+      <span class="meta-sep">•</span>
+      <span>{{ (cagr * 100) | round(1) }}% CAGR</span>
+    </div>
+  </div>
+
+  {# ── Plain-English explanation ── #}
+  <div class="card" style="padding: 1.5rem 2rem;">
+    <p class="section-title">What does this mean?</p>
+    {% if record.regret_score <= 20 %}
+      <p style="color: #34d399; font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem;">Minimal regret — you're probably fine.</p>
+      <p style="color: var(--muted); font-size: 0.9rem;">This was a low-cost or one-time decision. The gap between what you spent and what you could have earned by investing is small.</p>
+    {% elif record.regret_score <= 50 %}
+      <p style="color: #fbbf24; font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem;">Moderate regret — worth thinking about.</p>
+      <p style="color: var(--muted); font-size: 0.9rem;">There's a noticeable gap between what you spent and what that money could have become. It's not catastrophic, but it adds up over time.</p>
+    {% elif record.regret_score <= 80 %}
+      <p style="color: #fb923c; font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem;">Significant regret — this habit is costly.</p>
+      <p style="color: var(--muted); font-size: 0.9rem;">Regular spending like this is quietly expensive. The same money invested in crypto would have grown substantially — the difference is hard to ignore.</p>
+    {% else %}
+      <p style="color: #f87171; font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem;">High regret — the true cost is much larger than it looks.</p>
+      <p style="color: var(--muted); font-size: 0.9rem;">Frequent, recurring spending at this level has a massive opportunity cost. Your money could have multiplied significantly if invested instead of spent.</p>
+    {% endif %}
+
+    {# ── Score breakdown ── #}
+    <div style="margin-top: 1.25rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+      <div style="background: var(--surface2); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div style="font-size: 1.4rem; font-weight: 800; color: #a78bfa;">{{ breakdown.growth_gap }}<span style="font-size: 0.75rem; color: var(--muted); font-weight: 500;">/60</span></div>
+        <div style="font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.3rem;">Growth Gap</div>
+        <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">How much more your money could be worth</div>
+      </div>
+      <div style="background: var(--surface2); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div style="font-size: 1.4rem; font-weight: 800; color: #fb923c;">{{ breakdown.habit_tax }}<span style="font-size: 0.75rem; color: var(--muted); font-weight: 500;">/25</span></div>
+        <div style="font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.3rem;">Habit Tax</div>
+        <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">Penalty for spending repeatedly</div>
+      </div>
+      <div style="background: var(--surface2); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div style="font-size: 1.4rem; font-weight: 800; color: #06b6d4;">{{ breakdown.crypto_heat }}<span style="font-size: 0.75rem; color: var(--muted); font-weight: 500;">/15</span></div>
+        <div style="font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.3rem;">Crypto Heat</div>
+        <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">How fast {{ record.crypto_symbol }} grew this year</div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Key stats ── #}
+  <div class="stat-grid">
+    <div class="stat-card red">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value">{{ record.spent_total | currency }}</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">If Invested ({{ record.crypto_symbol }})</div>
+      <div class="stat-value">{{ record.invested_value | currency }}</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Opportunity Cost</div>
+      <div class="stat-value">{{ (record.invested_value - record.spent_total) | currency }}</div>
+    </div>
+  </div>
+
+  {# ── Growth line chart ── #}
+  <div class="card">
+    <p class="section-title">Cumulative Growth Over Time</p>
+    <div class="chart-wrap">
+      <canvas id="growthChart"></canvas>
+    </div>
+  </div>
+
+  {# ── Score gauge + bar comparison ── #}
+  <div class="charts-row">
+    <div class="card">
+      <p class="section-title">Regret Score</p>
+      <div class="chart-wrap-sm">
+        <canvas id="scoreChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-title">Final Comparison</p>
+      <div class="chart-wrap-sm">
+        <canvas id="compChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── All-time totals ── #}
+  {% if total_opportunity_cost > 0 %}
+  <div class="card">
+    <p class="section-title">All Submissions — Cumulative Totals</p>
+    <div class="stat-grid" style="margin-bottom: 0;">
+      <div class="stat-card red" style="background: transparent; border-color: rgba(248,113,113,0.15);">
+        <div class="stat-label">Total Spent</div>
+        <div class="stat-value" style="font-size: 1.35rem;">{{ total_spent | currency }}</div>
+      </div>
+      <div class="stat-card green" style="background: transparent; border-color: rgba(52,211,153,0.15);">
+        <div class="stat-label">Total If Invested</div>
+        <div class="stat-value" style="font-size: 1.35rem;">{{ total_invested | currency }}</div>
+      </div>
+      <div class="stat-card purple" style="background: transparent; border-color: rgba(167,139,250,0.15);">
+        <div class="stat-label">Total Opportunity Cost</div>
+        <div class="stat-value" style="font-size: 1.35rem;">{{ total_opportunity_cost | currency }}</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <a href="{{ url_for('team4.index') }}" class="back-link">← Calculate another decision</a>
+
+  <script>
+    const d = {{ chart_data | safe }};
+
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+    Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+    Chart.defaults.font.size = 12;
+
+    // ── 1. Growth line chart ──
+    // Show points only when few data points; hide for dense series
+    const nPts = d.labels.length;
+    const ptRadius = nPts <= 13 ? 4 : nPts <= 41 ? 2 : 0;
+
+    new Chart(document.getElementById('growthChart'), {
+      type: 'line',
+      data: {
+        labels: d.labels,
+        datasets: [
+          {
+            label: 'If Invested ({{ record.crypto_symbol }})',
+            data: d.invested,
+            borderColor: '#7c3aed',
+            backgroundColor: 'rgba(124,58,237,0.10)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: ptRadius,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#7c3aed',
+            borderWidth: 2.5,
+          },
+          {
+            label: 'Total Spent',
+            data: d.spent,
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239,68,68,0.07)',
+            fill: true,
+            tension: 0.1,
+            pointRadius: ptRadius,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#ef4444',
+            borderWidth: 2,
+            borderDash: [5, 3],
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { padding: 16, usePointStyle: true, pointStyleWidth: 10 }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            borderColor: 'rgba(255,255,255,0.1)',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: {
+              label: ctx => '  ' + ctx.dataset.label + ':  R' +
+                ctx.parsed.y.toLocaleString(undefined, { maximumFractionDigits: 0 })
+            }
+          }
+        },
+        scales: {
+          y: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: {
+              callback: v => 'R' + (v >= 1000000 ? (v/1000000).toFixed(1)+'M'
+                             : v >= 1000 ? (v/1000).toFixed(0)+'k' : v)
+            }
+          },
+          x: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: {
+              maxTicksLimit: 12,
+              maxRotation: 0,
+              autoSkip: true,
+            }
+          }
+        }
+      }
+    });
+
+    // ── 2. Doughnut score gauge ──
+    const score = d.regret_score;
+    const scoreColor = score <= 20 ? '#10b981' : score <= 50 ? '#f59e0b' : score <= 80 ? '#f97316' : '#ef4444';
+
+    new Chart(document.getElementById('scoreChart'), {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [score, 100 - score],
+          backgroundColor: [scoreColor, '#1e293b'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '75%',
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false }
+        }
+      },
+      plugins: [{
+        id: 'centerText',
+        afterDraw(chart) {
+          const { ctx, chartArea: { width, height, left, top } } = chart;
+          ctx.save();
+          ctx.font = `bold ${Math.min(width, height) * 0.22}px Inter, sans-serif`;
+          ctx.fillStyle = scoreColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(score, left + width / 2, top + height / 2 - 10);
+          ctx.font = `500 ${Math.min(width, height) * 0.08}px Inter, sans-serif`;
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('out of 100', left + width / 2, top + height / 2 + Math.min(width,height) * 0.13);
+          ctx.restore();
+        }
+      }]
+    });
+
+    // ── 3. Bar comparison chart ──
+    new Chart(document.getElementById('compChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Total Spent', 'If Invested', 'Opportunity Cost'],
+        datasets: [{
+          data: [d.spent_total, d.invested_value, d.opportunity_cost],
+          backgroundColor: [
+            'rgba(239,68,68,0.65)',
+            'rgba(124,58,237,0.65)',
+            'rgba(6,182,212,0.65)'
+          ],
+          borderColor: [
+            '#ef4444', '#7c3aed', '#06b6d4'
+          ],
+          borderWidth: 1.5,
+          borderRadius: 8,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            borderColor: 'rgba(255,255,255,0.1)',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: {
+              label: ctx => '  R' + ctx.parsed.y.toLocaleString(undefined, { maximumFractionDigits: 0 })
+            }
+          }
+        },
+        scales: {
+          y: {
+            grid: { color: 'rgba(255,255,255,0.04)' },
+            ticks: {
+              callback: v => 'R' + (v >= 1000000 ? (v/1000000).toFixed(1)+'M'
+                             : v >= 1000 ? (v/1000).toFixed(0)+'k' : v)
+            }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  </script>
+
+{% endblock %}

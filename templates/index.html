@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO5040S - Mini-Hackathon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-badge">UCT &middot; ECO5040S &middot; 2026</div>
+            <h1>🔍 Mini-Hackathon <span class="gold">Dashboard</span></h1>
+            <p class="subtitle">Explore the different solutions student teams developed for the financial regret challenge!</p>
+        </header>
+
+        <main>
+            <div class="teams-grid">
+                {% for team in teams %}
+                <div class="team-card" style="border-color: {{ team.color }};">
+                    <div class="team-icon">{{ team.icon }}</div>
+                    <h2>{{ team.name }}</h2>
+                    <p class="description">{{ team.description }}</p>
+
+                    {% if team.members %}
+                    <div>
+                        <div class="members-label">Team Members</div>
+                        <div class="team-members">
+                            {% for member in team.members %}
+                            <span class="member-chip">{{ member }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <a href="{{ team.route }}" class="btn btn-primary" style="background-color: {{ team.color }};">
+                        Enter →
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 University of Cape Town &nbsp;|&nbsp; ECO5040S Mini-Hackathon</p>
+        </footer>
+    </div>
+</body>
+</html>

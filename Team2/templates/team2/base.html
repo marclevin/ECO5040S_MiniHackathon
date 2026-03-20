@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Financial Regret Simulator{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('team2.static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="nav-brand" href="{{ url_for('team2.index') }}">Regret Simulator</a>
+        <div class="nav-links">
+            <a href="{{ url_for('team2.index') }}">Calculate</a>
+            <a href="{{ url_for('team2.history') }}">History</a>
+        </div>
+    </nav>
+
+    <div class="ticker-bar">
+        <span class="ticker-inner">
+            FOMO +∞% &nbsp;·&nbsp; MISSED BTC ▲ &nbsp;·&nbsp; HELD CASH ▼ &nbsp;·&nbsp; SOLD TOO EARLY ▼ &nbsp;·&nbsp; DIAMOND HANDS ▲ &nbsp;·&nbsp; PAPER HANDS ▼ &nbsp;·&nbsp; YOLO PLAYS ▲ &nbsp;·&nbsp; DCA WINS ▲ &nbsp;·&nbsp; REGRET INDEX: HIGH &nbsp;·&nbsp; OPPORTUNITY COST ▼ &nbsp;·&nbsp; FOMO +∞% &nbsp;·&nbsp; MISSED BTC ▲ &nbsp;·&nbsp; HELD CASH ▼ &nbsp;·&nbsp; SOLD TOO EARLY ▼ &nbsp;·&nbsp; DIAMOND HANDS ▲ &nbsp;·&nbsp; PAPER HANDS ▼ &nbsp;·&nbsp; YOLO PLAYS ▲ &nbsp;·&nbsp; DCA WINS ▲ &nbsp;·&nbsp; REGRET INDEX: HIGH &nbsp;·&nbsp; OPPORTUNITY COST ▼
+        </span>
+    </div>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('team2.static', filename='script.js') }}"></script>
+</body>
+</html>

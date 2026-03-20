@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Financial Regret Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('team3.static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <span class="nav-title">🏰 Regret Kingdom</span>
+        <ul class="nav-links">
+          <li><a href="{{ url_for('team3.index') }}">Calculator</a></li>
+          <li><a href="{{ url_for('team3.history') }}">History & Chart</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container">
+      <h1>Financial Regret Simulator</h1>
+      <div class="banner">
+        <p><strong>Time Regret Focus:</strong> watch future value growth from recurring and one-time spending. How much will this be worth in 5-10 years?</p>
+      </div>
+      <div class="disney-banner">
+        <p>🏰 Welcome to Regret Kingdom! Choose wisely, captain your money ship, and avoid the villain of time.</p>
+      </div>
+      <div class="theme-image">
+        <img src="https://cdn1.parksmedia.wdprapps.disney.com/resize/mwImage/1/630/354/75/dam/disney-world/attractions/magic-kingdom/cinderella-castle/castle-rainbow-lt-16x9.jpg?1699632675743" alt="Magic castle" />
+      </div>
+      <p>Enter a purchase decision and discover what you might regret later.</p>
+
+      <form method="post" action="{{ url_for('team3.result') }}">
+        <label for="decision">Financial decision (e.g., "$30 every day for a year")</label>
+        <textarea id="decision" name="decision" rows="4" required></textarea>
+
+        <button type="submit">Calculate Regret</button>
+      </form>
+
+      <h3>Sample inputs</h3>
+      <ul>
+        <li>Purchase: $1200 headphones</li>
+        <li>Monthly subscription: $50 for 12 months</li>
+        <li>Daily coffee: $5 every day</li>
+        <li>Bought BTC at $100000 and sold at $50000</li>
+        <li>Converted 10000 USD to EUR</li>
+      </ul>
+
+      <p><a href="{{ url_for('team3.history') }}">See history</a></p>
+    </div>
+  </body>
+</html>
